@@ -18,6 +18,7 @@ import {
 import { diffLists, ListEntry, OperationType } from './mosDiff.js'
 import * as crypto from 'crypto'
 import { convertFromSofieSnapshot } from './convertFromSofieSnapshot.js'
+import { deleteStaleRunningOrders } from './runningOrderIds.js'
 
 console.log('Starting Quick-MOS')
 
@@ -222,13 +223,11 @@ function refreshFiles() {
 			})
 		}
 	}
-	for (const [oldT, id] of Object.entries<string>(runningOrderIds)) {
-		if (oldT !== timestamp) {
-			_.each(monitors, (monitor) => {
-				monitor.onDeletedRunningOrder(id)
-			})
-		}
-	}
+	deleteStaleRunningOrders(runningOrderIds, timestamp, (id) => {
+		_.each(monitors, (monitor) => {
+			monitor.onDeletedRunningOrder(id)
+		})
+	})
 }
 function fetchRunningOrders() {
 	const runningOrders: { ro: IMOSRunningOrder; stories: IMOSROFullStory[]; readyToAir: boolean }[] = []
