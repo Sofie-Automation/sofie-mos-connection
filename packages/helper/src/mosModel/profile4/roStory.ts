@@ -66,8 +66,20 @@ export class ROStory extends MosMessage {
 				// Note: the <mosObj> is sent in roStorySend
 				if (item.MosObjects) XMLMosObjects.toXML(xmlItem, item.MosObjects, this.strict)
 			} else {
-				// TODO: what is this?
-				addTextElementInternal(xmlStoryBody, bodyItem.Type, bodyItem.Content, undefined, this.strict)
+				// Parsed paragraphs carry an XML text node, while callers can also supply plain strings.
+				const content = bodyItem.Content
+				if (
+					content &&
+					typeof content === 'object' &&
+					!Array.isArray(content) &&
+					content.$type === 'text' &&
+					typeof content.$name === 'string' &&
+					typeof content.text === 'string'
+				) {
+					addTextElementInternal(xmlStoryBody, content.$name, content.text, undefined, this.strict)
+				} else {
+					addTextElementInternal(xmlStoryBody, bodyItem.Type, content, undefined, this.strict)
+				}
 			}
 		})
 
